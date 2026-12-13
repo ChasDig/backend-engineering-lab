@@ -28,7 +28,7 @@ Topic — тематический раздел: `async`, `messaging`, `database
 
 | Проект | Тип | Статус | Стек | Кратко |
 | --- | --- | --- | --- | --- |
-| — | — | — | — | Проектов пока нет. Кандидаты — в [research/ideas.md](research/ideas.md) |
+| [lost-update-read-committed](python/databases/lost-update-read-committed/) | experiment | planned | Python, psycopg, PostgreSQL | Lost update на `READ COMMITTED` и 4 способа защиты |
 
 Статусы: `planned` → `in-progress` → `done`, а также `paused` и `abandoned`.
 

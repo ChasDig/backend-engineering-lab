@@ -10,7 +10,7 @@
 
 ### PostgreSQL: воспроизводим аномалии изоляции транзакций
 
-- **Статус:** proposed
+- **Статус:** in-progress — первый срез (lost update на `READ COMMITTED`): [lost-update-read-committed](../python/databases/lost-update-read-committed/)
 - **Вопрос:** какие аномалии (lost update, non-repeatable read, write skew) реально возникают в PostgreSQL на `READ COMMITTED`, `REPEATABLE READ` и `SERIALIZABLE`, и как правильно с ними работать из кода?
 - **Что изучаем:** MVCC, snapshot isolation, SSI, `SELECT ... FOR UPDATE`, обработка `serialization_failure` и retry; psycopg и Npgsql.
 - **Практическая ценность:** напрямую применимо к бизнес-логике с балансами, остатками и бронированиями.

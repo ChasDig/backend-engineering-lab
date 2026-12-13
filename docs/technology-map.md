@@ -29,7 +29,7 @@
 
 | Технология | Уровень | Проекты | Заметки |
 | --- | --- | --- | --- |
-| PostgreSQL: транзакции и изоляция | ? | — | |
+| PostgreSQL: транзакции и изоляция | ? | [lost-update-read-committed](../python/databases/lost-update-read-committed/) | |
 | PostgreSQL: индексы и планы запросов | ? | — | |
 | Redis | ? | — | |
 
