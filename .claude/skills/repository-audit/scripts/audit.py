@@ -62,13 +62,42 @@ class Report:
     info: list[str] = field(default_factory=list)
 
 
-def repo_files() -> list[Path]:
+def protected(path: Path) -> bool:
+    parts = path.relative_to(ROOT).parts
+    return (
+        "secrets" in parts
+        or path.name == ".env"
+        or (path.name.startswith(".env.") and path.name != ".env.example")
+        or path.name.endswith((".pem", ".key"))
+    )
+
+
+def safe_file(path: Path) -> bool:
+    # Не следуем по ссылкам, включая ссылки в родительских каталогах.
+    if protected(path):
+        return False
+    current = ROOT
+    for part in path.relative_to(ROOT).parts:
+        current /= part
+        if current.is_symlink():
+            return False
+    return path.is_file()
+
+
+def repo_files(r: Report) -> list[Path]:
     """Отслеживаемые и неотслеживаемые, но не игнорируемые файлы."""
     out = subprocess.run(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
-    return sorted(ROOT / p for p in out.split("\0") if p and (ROOT / p).is_file())
+    files = []
+    for name in sorted(filter(None, out.split("\0"))):
+        path = ROOT / name
+        if protected(path):
+            r.critical.append(f"Защищённый путь в списке Git: `{name}` (содержимое не проверялось)")
+        elif safe_file(path):
+            files.append(path)
+    return files
 
 
 def rel(p: Path) -> str:
@@ -110,10 +139,10 @@ def section(text: str, names: tuple[str, ...]) -> str:
 
 
 def check_projects(projects: list[Path], r: Report) -> None:
-    root_readme = (ROOT / "README.md").read_text(encoding="utf-8") if (ROOT / "README.md").exists() else ""
+    root_readme = (ROOT / "README.md").read_text(encoding="utf-8") if safe_file(ROOT / "README.md") else ""
     for p in projects:
         readme = p / "README.md"
-        if not readme.exists():
+        if not safe_file(readme):
             r.warning.append(f"Проект без README: `{rel(p)}/`")
             continue
         text = readme.read_text(encoding="utf-8")
@@ -161,8 +190,6 @@ def check_files(files: list[Path], r: Report) -> None:
         name, parts = f.name, set(f.relative_to(ROOT).parts[:-1])
         if name in JUNK_NAMES or name.endswith(JUNK_SUFFIXES) or parts & JUNK_DIRS:
             r.warning.append(f"Временный файл или артефакт сборки не игнорируется: `{rel(f)}`")
-        if name == ".env" or (name.startswith(".env.") and name != ".env.example"):
-            r.critical.append(f"Файл окружения не игнорируется Git: `{rel(f)}`")
         size = f.stat().st_size
         if size > LARGE_FILE_BYTES:
             r.suggestion.append(f"Большой файл ({size // 1024} KiB), стоит проверить необходимость: `{rel(f)}`")
@@ -180,7 +207,7 @@ def check_files(files: list[Path], r: Report) -> None:
 
 def check_gitignore(r: Report) -> None:
     gi = ROOT / ".gitignore"
-    if not gi.exists():
+    if not safe_file(gi):
         r.critical.append("Нет `.gitignore`")
         return
     lines = {l.strip() for l in gi.read_text(encoding="utf-8").splitlines()}
@@ -190,10 +217,21 @@ def check_gitignore(r: Report) -> None:
 
 
 def check_nav_docs(r: Report) -> None:
-    for doc in ("README.md", "CLAUDE.md", "docs/roadmap.md", "docs/learning-log.md", "docs/technology-map.md",
+    for doc in ("README.md", "CLAUDE.md", "AGENTS.md", "docs/codex.md", "docs/experiment-workflow.md", "docs/roadmap.md", "docs/learning-log.md", "docs/technology-map.md",
                 "research/ideas.md", "research/questions.md", "research/knowledge-base.md"):
         if not (ROOT / doc).exists():
             r.warning.append(f"Отсутствует навигационный документ `{doc}`")
+
+
+def check_codex(r: Report) -> None:
+    skills = ("create-experiment", "create-benchmark", "create-pet-project", "analyze-experiment",
+              "prepare-article", "suggest-research-ideas", "repository-audit")
+    required = [".codex/config.toml", ".codex/rules/safety.rules",
+                ".codex/agents/researcher.toml", ".codex/agents/repository-auditor.toml"]
+    required.extend(f".agents/skills/{skill}/SKILL.md" for skill in skills)
+    for name in required:
+        if not safe_file(ROOT / name):
+            r.warning.append(f"Недоступен компонент Codex `{name}`")
 
 
 def main() -> int:
@@ -201,13 +239,14 @@ def main() -> int:
         print("Запускай из корня репозитория.", file=sys.stderr)
         return 0
     r = Report()
-    files = repo_files()
+    files = repo_files(r)
     projects = project_dirs(files, r)
     check_projects(projects, r)
     check_links(files, r)
     check_files(files, r)
     check_gitignore(r)
     check_nav_docs(r)
+    check_codex(r)
 
     print("# Автоматические проверки\n")
     print(f"Файлов проверено: {len(files)}, проектов найдено: {len(projects)}\n")

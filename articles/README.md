@@ -5,7 +5,7 @@
 | `drafts/` | Черновики статей (Habr) и постов (Telegram) | `<slug>.md` |
 | `published/` | Опубликованные материалы со ссылкой на публикацию | `YYYY-MM-<slug>.md` |
 
-Статья создаётся из [шаблона](../templates/article.md) командой `/prepare-article <путь к проекту> [habr|telegram]`.
+Статья создаётся из [шаблона](../templates/article.md) командой `$prepare-article <путь к проекту> [habr|telegram]`.
 Статья пишется только по проекту с реальными результатами.
 
 ## Опубликовано

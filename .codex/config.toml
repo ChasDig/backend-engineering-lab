@@ -1,0 +1,13 @@
+approval_policy = "on-request"
+default_permissions = "lab"
+
+[permissions.lab]
+extends = ":workspace"
+
+[permissions.lab.filesystem.":workspace_roots"]
+"**/.env" = "deny"
+"**/.env.local" = "deny"
+"**/.env.*.local" = "deny"
+"**/*.pem" = "deny"
+"**/*.key" = "deny"
+"**/secrets/**" = "deny"

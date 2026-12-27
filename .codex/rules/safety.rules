@@ -1,0 +1,11 @@
+# Применяется при запросе выхода из песочницы. Более строгий запрет имеет приоритет.
+prefix_rule(pattern=["git", ["commit", "push", "restore", "reset", "rebase", "clean"]], decision="prompt")
+prefix_rule(pattern=["git", "checkout", "--"], decision="prompt")
+prefix_rule(pattern=["git", "stash", "drop"], decision="prompt")
+prefix_rule(pattern=["git", "branch", "-D"], decision="prompt")
+prefix_rule(pattern=["rm"], decision="prompt")
+prefix_rule(pattern=["docker", "system", "prune"], decision="prompt")
+prefix_rule(pattern=["docker", "volume", ["rm", "prune"]], decision="prompt")
+prefix_rule(pattern=["git", "push", ["--force", "-f", "--force-with-lease"]], decision="forbidden")
+prefix_rule(pattern=["git", "filter-branch"], decision="forbidden")
+prefix_rule(pattern=["git", "reset", "--hard"], decision="forbidden")
