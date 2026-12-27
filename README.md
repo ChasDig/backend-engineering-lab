@@ -34,13 +34,13 @@ Topic — тематический раздел: `async`, `messaging`, `database
 
 ## Как создать новый эксперимент
 
-С Claude Code (рекомендуется):
+В Codex для VS Code:
 
 ```text
-/create-experiment как размер пула соединений влияет на p99 latency asyncpg
+$create-experiment как размер пула соединений влияет на p99 latency asyncpg
 ```
 
-Claude проверит дубли, поможет сформулировать гипотезу и методику, согласует план и только после этого создаст каталог и README.
+Codex проверит дубли, поможет сформулировать гипотезу и методику, согласует план и только после этого создаст каталог и README.
 
 Вручную:
 
@@ -57,28 +57,22 @@ Claude проверит дубли, поможет сформулировать 
 | [`templates/pet-project.md`](templates/pet-project.md) | Небольшая работающая система |
 | [`templates/article.md`](templates/article.md) | Статья или пост по результатам исследования |
 
-## Работа с Claude Code
+## Работа с Codex
 
-Конфигурация лежит в репозитории и действует только для этого проекта:
-
-| Компонент | Назначение |
-| --- | --- |
-| [`CLAUDE.md`](CLAUDE.md) | Роли Claude, принципы, процесс эксперимента, правила Git |
-| [`.claude/rules/`](.claude/rules/) | Контекстные правила: Python, C#, эксперименты, документация, benchmark, структура репозитория. Подгружаются по путям файлов |
-| [`.claude/skills/`](.claude/skills/) | Сценарии, запускаемые через `/имя` |
-| [`.claude/agents/`](.claude/agents/) | `repository-auditor` (read-only аудит) и `researcher` (сбор теории из первоисточников) |
-| [`.claude/settings.json`](.claude/settings.json) | Безопасные разрешения: read-only git разрешён, commit/push/удаление — с подтверждением, чтение `.env` запрещено |
-
-Skills:
+Открой корень лаборатории в VS Code. Начни с [руководства по Codex](docs/codex.md)
+и [процесса эксперимента](docs/experiment-workflow.md).
+[AGENTS.md](AGENTS.md) задаёт правила работы, [Skills](.agents/skills/) описывают сценарии.
+Для Claude Code сохранены [CLAUDE.md](CLAUDE.md) и [.claude/](.claude/).
+Те же сценарии в Claude Code вызываются через `/` вместо `$`.
 
 | Команда | Что делает |
 | --- | --- |
-| `/create-experiment <вопрос>` | Вопрос → теория → гипотеза → методика → согласование → каркас |
-| `/create-pet-project <идея>` | Требования, MVP, архитектура → согласование → запускаемый каркас |
-| `/create-benchmark <что сравниваем>` | Методика и harness для измерений без выдуманных цифр |
-| `/analyze-experiment <путь>` | Статистика, проверка гипотезы, выводы, обновление базы знаний |
-| `/prepare-article <путь> [habr\|telegram]` | Черновик статьи или поста с фактчекингом |
-| `/repository-audit` | Отчёт о состоянии репозитория: Critical / Warning / Suggestion |
-| `/suggest-research-ideas [направление]` | 3–5 обоснованных идей для следующих исследований |
+| `$create-experiment <вопрос>` | Вопрос → теория → гипотеза → методика → согласование → каркас |
+| `$create-pet-project <идея>` | Требования, MVP, архитектура → согласование → запускаемый каркас |
+| `$create-benchmark <что сравниваем>` | Методика и harness для измерений без выдуманных цифр |
+| `$analyze-experiment <путь>` | Статистика, проверка гипотезы, выводы, обновление базы знаний |
+| `$prepare-article <путь> [habr\|telegram]` | Черновик статьи или поста с фактчекингом |
+| `$repository-audit` | Отчёт о состоянии репозитория: Critical / Warning / Suggestion |
+| `$suggest-research-ideas [направление]` | 3–5 обоснованных идей для следующих исследований |
 
 Личные настройки (`.claude/settings.local.json`, `CLAUDE.local.md`) в Git не попадают.
