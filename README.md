@@ -28,7 +28,7 @@ Topic — тематический раздел: `async`, `messaging`, `database
 
 | Проект | Тип | Статус | Стек | Кратко |
 | --- | --- | --- | --- | --- |
-| — | — | — | — | Проектов пока нет. Кандидаты — в [research/ideas.md](research/ideas.md) |
+| [PostgreSQL: аномалии изоляции транзакций](python/databases/postgresql-transaction-isolation/) | experiment | planned | Python, psycopg 3, PostgreSQL 18 | Lost update, non-repeatable read и write skew на трёх уровнях изоляции |
 
 Статусы: `planned` → `in-progress` → `done`, а также `paused` и `abandoned`.
 

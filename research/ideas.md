@@ -7,12 +7,12 @@
 
 ### PostgreSQL: воспроизводим аномалии изоляции транзакций
 
-- **Статус:** proposed
+- **Статус:** in-progress — [план эксперимента](../python/databases/postgresql-transaction-isolation/) (Python, psycopg 3)
 - **Вопрос:** какие аномалии (lost update, non-repeatable read, write skew) реально возникают в PostgreSQL на `READ COMMITTED`, `REPEATABLE READ` и `SERIALIZABLE`, и как правильно с ними работать из кода?
-- **Что изучаем:** MVCC, snapshot isolation, SSI, `SELECT ... FOR UPDATE`, обработка `serialization_failure` и retry; psycopg и Npgsql.
+- **Что изучаем:** MVCC, snapshot isolation, SSI, `SELECT ... FOR UPDATE`, обработка `serialization_failure` и retry; psycopg.
 - **Практическая ценность:** напрямую применимо к бизнес-логике с балансами, остатками и бронированиями.
 - **Сложность:** Middle+, 1–2 недели.
-- **Результат:** набор воспроизводимых сценариев на Python и C#, таблица «уровень изоляции × аномалия», паттерн корректного retry.
+- **Результат:** набор воспроизводимых сценариев на Python, таблица «уровень изоляции × аномалия», паттерн корректного retry.
 - **Статья:** высокий потенциал (Habr). Угол: «write skew, который пропускает REPEATABLE READ».
 - **Основание:** поведение уровней изоляции описано в документации PostgreSQL (факт). Наблюдать его вживую — цель эксперимента.
 
